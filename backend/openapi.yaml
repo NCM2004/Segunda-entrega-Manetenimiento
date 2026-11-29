@@ -1,0 +1,66 @@
+openapi: 3.0.3
+info:
+  title: API de solicitudes de mantenimiento
+  version: 1.0.0
+  description: API de ejemplo para registrar y consultar solicitudes de mantenimiento.
+servers:
+  - url: http://localhost:4000/api
+paths:
+  /health:
+    get:
+      summary: Verificar disponibilidad de la API
+      responses:
+        '200': { description: Servicio disponible }
+  /requests:
+    get:
+      summary: Listar solicitudes
+      parameters:
+        - in: query
+          name: status
+          schema: { type: string }
+        - in: query
+          name: q
+          schema: { type: string }
+      responses:
+        '200': { description: Lista de solicitudes }
+    post:
+      summary: Registrar una solicitud
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewRequest' }
+      responses:
+        '201': { description: Solicitud creada }
+        '400': { description: Datos incompletos }
+  /requests/{id}/status:
+    patch:
+      summary: Actualizar el estado de una solicitud
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [Pendiente, En proceso, Resuelta] }
+      responses:
+        '200': { description: Estado actualizado }
+        '404': { description: Solicitud no encontrada }
+components:
+  schemas:
+    NewRequest:
+      type: object
+      required: [title, description, location, category]
+      properties:
+        title: { type: string, example: Filtración en el aula 204 }
+        description: { type: string }
+        location: { type: string, example: Bloque A · Aula 204 }
+        category: { type: string, example: Plomería }
+        priority: { type: string, enum: [Baja, Media, Alta], default: Media }
